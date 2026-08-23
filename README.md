@@ -27,16 +27,44 @@ reconstruct digits through a 2-number bottleneck.
 | Draw `z ~ N(0, I)`, decode. Most are legible digits. | Top row in, bottom row out. |
 
 Reconstructions are blurry, and some digits come back as a different digit — a
-4 returns as a 9, a 5 as a 4. That is the 2D bottleneck
-being honest: two numbers are not enough to keep both stroke detail and class
-identity, and BCE reconstruction loss prefers hedged, averaged strokes over a
-committed guess. Raising `--latent-dim` to 20 sharpens both, at the cost of the
-picture above.
+4 returns as a 9, a 5 as a 4. That is the 2D bottleneck being honest: two numbers
+are not enough to keep both stroke detail and class identity, and BCE
+reconstruction loss prefers hedged, averaged strokes over a committed guess.
+
+## What the latent dimension actually buys
+
+The same architecture at `--latent-dim 20`. Same data, batch size and learning
+rate; the 2D run had KL annealing on and ran 20 epochs, the 20D run 25 — both
+were flat by the end, so the gap below is not a training-length artefact:
+
+| | 2 dimensions | 20 dimensions |
+|---|---|---|
+| **Reconstruction** | ![blurry, with digits changing identity](docs/assets/reconstructions.png) | ![sharp, identities preserved](docs/assets/reconstructions-d20.png) |
+| **Prior samples** | ![soft but consistently digit-like](docs/assets/samples.png) | ![sharper strokes, more malformed shapes](docs/assets/samples-d20.png) |
+| Total loss | 140.4 | **98.7** |
+| — reconstruction | 133.7 | **78.2** |
+| — KL | 6.7 | 20.6 |
+
+Reconstruction improves exactly as you would expect: every digit keeps its class
+at 20 dimensions, and the strokes are crisp.
+
+The samples are the interesting half, and they go the *other* way. At 2
+dimensions almost every draw from the prior is a plausible digit; at 20, more of
+them are broken. Nothing is wrong — a 20-dimensional Gaussian has far more volume
+than the encoder's outputs actually occupy, so a random `z` often lands in a
+region the decoder was never trained on. The KL term rises from 6.7 to 20.6,
+which is that same gap measured directly: the aggregate posterior has drifted
+further from the prior it is supposed to match.
+
+That tension — sharp reconstructions versus a latent you can sample from — is the
+whole reason the next stage exists. Diffusion attacks it from the other side:
+instead of compressing to a latent and hoping the prior matches, it defines a
+forward noising process whose endpoint *is* the prior by construction.
 
 ![Total loss falling from 179 to 140 over 20 epochs, and the same loss split into its reconstruction and KL terms](docs/assets/loss-curves.png)
 
-Worth noticing in the right-hand panel: the KL term sits near 6 while
-reconstruction sits near 135. The bottleneck is doing almost all of the work, and
+Worth noticing in the right-hand panel: the KL term sits near 7 while
+reconstruction sits near 134. The bottleneck is doing almost all of the work, and
 the prior-matching term is cheap — which is exactly why the latent plane above
 comes out smooth and centred rather than scattered.
 
