@@ -1,0 +1,15 @@
+{
+  "seed": 7,
+  "threads": 1,
+  "epochs": 3,
+  "batch_size": 64,
+  "train_samples": 2048,
+  "test_samples": 256,
+  "latent_dims": [2, 20],
+  "kl_warmup_epochs": 2,
+  "vae_lr": 0.001,
+  "ddpm_lr": 0.001,
+  "ddpm_channels": 16,
+  "diffusion_steps": 100,
+  "beta_end": 0.15
+}
