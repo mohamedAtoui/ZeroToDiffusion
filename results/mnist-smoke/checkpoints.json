@@ -1,0 +1,12 @@
+{
+  "release_tag": "mnist-smoke-v1",
+  "distribution_status": "prepared_not_published",
+  "archive": "mnist-smoke-v1-checkpoints.tar.gz",
+  "sha256": "37d4157caa6fa8ed6372d6ade13e767584dee449d409a67eae4376680851299a",
+  "size_bytes": 8080117,
+  "checkpoints": {
+    "ddpm.pt": "f4e70ae17575c3ff959d03fa004edbee639d3717240fe11dda7ef7a4379d5ace",
+    "vae-d2.pt": "8c74591242165de225557d07f97cdee7205dda883afe82688c9505c142ee9e20",
+    "vae-d20.pt": "08e5bfbc92739c410eabc76f841fc09f6ee22d40f56726ad89510b1ccba184d6"
+  }
+}
