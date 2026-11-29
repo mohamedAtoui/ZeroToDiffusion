@@ -20,7 +20,7 @@ different units and must not be ranked as if they were the same quality metric.
 Use Python 3.11 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv sync --group dev
+uv sync --locked --group dev
 uv run pytest
 uv run python -m zerotodiffusion.compare \
   --config configs/mnist-smoke.json --out outputs/mnist-smoke
@@ -43,6 +43,20 @@ uv run python -m zerotodiffusion.sample \
 [comparison notes](docs/comparison.md) show the small measured run and its limits.
 It is an implementation check, not evidence that one model generates better
 digits. Checkpoint hashes and distribution instructions are in the notes.
+
+## Download the trained examples
+
+The [v1 release](https://github.com/mohamedAtoui/ZeroToDiffusion/releases/tag/mnist-smoke-v1)
+contains the two VAEs, DDPM, and their report. Use a new extraction directory:
+
+```bash
+mkdir -p outputs/checkpoints
+curl -fL https://github.com/mohamedAtoui/ZeroToDiffusion/releases/download/mnist-smoke-v1/mnist-smoke-v1-checkpoints.tar.gz -o outputs/checkpoints/models.tar.gz
+echo '37d4157caa6fa8ed6372d6ade13e767584dee449d409a67eae4376680851299a  outputs/checkpoints/models.tar.gz' | shasum -a 256 -c -
+tar -xzf outputs/checkpoints/models.tar.gz -C outputs/checkpoints
+uv run python -m zerotodiffusion.sample \
+  --checkpoint outputs/checkpoints/ddpm.pt --out outputs/reloaded-ddpm.png
+```
 
 ![Forward diffusion: clean digits become noise](results/mnist-smoke/forward-noise.png)
 
