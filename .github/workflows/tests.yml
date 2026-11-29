@@ -12,7 +12,6 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: '3.11'
-      - run: uv venv --python 3.11
       - run: uv pip install torch==2.2.2 torchvision==0.17.2 --index-url https://download.pytorch.org/whl/cpu
       - run: uv pip install 'numpy<2' pytest
       - run: uv run --no-sync python -m pytest -q
