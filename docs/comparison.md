@@ -40,18 +40,17 @@ evaluation protocol.
 
 ## Checkpoints
 
-The actual checkpoint archive has been prepared for GitHub release
-`mnist-smoke-v1`, **not yet uploaded**. Its hash and individual checkpoint hashes
-are in `results/mnist-smoke/checkpoints.json`. Publishing a download link must
-wait until that exact archive is uploaded and verified. You can reproduce the
-checkpoint locally with the command above in the meantime.
+The [mnist-smoke-v1 release](https://github.com/mohamedAtoui/ZeroToDiffusion/releases/tag/mnist-smoke-v1)
+contains the actual measured checkpoints (`ddpm.pt`, `vae-d2.pt`, `vae-d20.pt`)
+and embedded report. [The manifest](../results/mnist-smoke/checkpoints.json)
+records direct asset URLs, the merged source revision, archive hash, and
+individual checkpoint hashes.
 
-After downloading a verified archive, extract it into a new directory and run:
-
-```bash
-uv run python -m zerotodiffusion.sample \
-  --checkpoint outputs/checkpoints/ddpm.pt --out outputs/reloaded-ddpm.png
-```
+An anonymous GitHub download matched all recorded hashes, its embedded report
+matched the committed report, and all three checkpoints were reloaded and used
+for CPU sampling. The root README includes verified download, checksum,
+extraction, and sampling commands. Replace `ddpm.pt` with either VAE filename to
+sample that model without downloading MNIST or retraining.
 
 Only load trusted checkpoints. Sampling uses `torch.load(weights_only=True)` and
 does not download data. Saved DDPM and VAE checkpoints were actually reloaded
